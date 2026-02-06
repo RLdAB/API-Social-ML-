@@ -1,0 +1,30 @@
+=== RUN   TestUserService_CreateUser_OK
+--- PASS: TestUserService_CreateUser_OK (0.00s)
+=== RUN   TestUserService_CreateUser_InvalidName_Empty
+--- PASS: TestUserService_CreateUser_InvalidName_Empty (0.00s)
+=== RUN   TestUserService_CreateUser_InvalidName_Blank
+--- PASS: TestUserService_CreateUser_InvalidName_Blank (0.00s)
+PASS
+ok  	github.com/RLdAB/API-Social-ML/internal/user/application	(cached)
+=== RUN   TestCanFollow_OK
+--- PASS: TestCanFollow_OK (0.00s)
+=== RUN   TestCanFollow_SelfFollow
+--- PASS: TestCanFollow_SelfFollow (0.00s)
+=== RUN   TestCanFollow_TargetNotSeller
+--- PASS: TestCanFollow_TargetNotSeller (0.00s)
+PASS
+ok  	github.com/RLdAB/API-Social-ML/internal/user/domain	(cached)
+=== RUN   TestCreateUser_OK
+--- PASS: TestCreateUser_OK (0.00s)
+=== RUN   TestCreateUser_InvalidJSON
+--- PASS: TestCreateUser_InvalidJSON (0.00s)
+=== RUN   TestCreateUser_MissingName
+--- PASS: TestCreateUser_MissingName (0.00s)
+=== RUN   TestCreateUser_RepoError_InternalServerError
+--- PASS: TestCreateUser_RepoError_InternalServerError (0.00s)
+=== RUN   TestCreateUser_BlankName_ServiceInvalidUser
+--- PASS: TestCreateUser_BlankName_ServiceInvalidUser (0.00s)
+PASS
+ok  	github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api	(cached)
+?   	github.com/RLdAB/API-Social-ML/internal/user/infrastructure/persistence	[no test files]
+?   	github.com/RLdAB/API-Social-ML/internal/user/utils	[no test files]

@@ -154,3 +154,12 @@ func (r *GormUserRepository) ListUsers() ([]userDomain.User, error) {
 	err := r.db.Find(&users).Error
 	return users, err
 }
+
+func (r *GormUserRepository) GetUserByName(name string) (*userDomain.User, error) {
+	var user userDomain.User
+	err := r.db.Where("name = ?", name).First(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}

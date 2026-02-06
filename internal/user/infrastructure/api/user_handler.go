@@ -188,15 +188,24 @@ func (h *UserHandlers) FollowUser(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} api.ErrorResponse
 // @Router /users [post]
 func (h *UserHandlers) CreateUser(w http.ResponseWriter, r *http.Request) {
-	var user userDomain.User
-	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
+	var req CreateUserRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
-	if user.Name == "" {
+	if req.Name == "" {
 		writeError(w, http.StatusBadRequest, "name is required")
 		return
+	}
+
+	user := userDomain.User{
+		Name:     req.Name,
+		IsSeller: req.IsSeller,
+	}
+
+	if req.Password != nil {
+		user.Password = *req.Password
 	}
 
 	if err := h.userService.CreateUser(&user); err != nil {

@@ -1,0 +1,1101 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>application: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/RLdAB/API-Social-ML/internal/user/application/follow_service.go (0.0%)</option>
+				
+				<option value="file1">github.com/RLdAB/API-Social-ML/internal/user/application/followers_service.go (0.0%)</option>
+				
+				<option value="file2">github.com/RLdAB/API-Social-ML/internal/user/application/user_service.go (12.1%)</option>
+				
+				<option value="file3">github.com/RLdAB/API-Social-ML/internal/user/domain/user.go (100.0%)</option>
+				
+				<option value="file4">github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api/dto.go (100.0%)</option>
+				
+				<option value="file5">github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api/user_handler.go (12.7%)</option>
+				
+				<option value="file6">github.com/RLdAB/API-Social-ML/internal/user/infrastructure/persistence/db.go (0.0%)</option>
+				
+				<option value="file7">github.com/RLdAB/API-Social-ML/internal/user/infrastructure/persistence/gorm_user_repository.go (0.0%)</option>
+				
+				<option value="file8">github.com/RLdAB/API-Social-ML/internal/user/utils/utils.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package application
+
+import (
+        "github.com/RLdAB/API-Social-ML/internal/user/domain"
+)
+
+// FollowService lida com regras de "following" (US-0001, US-0007)
+type FollowService struct {
+        repo domain.UserRepository
+}
+
+func NewFollowService(repo domain.UserRepository) *FollowService <span class="cov0" title="0">{
+        return &amp;FollowService{repo: repo}
+}</span>
+
+func (s *FollowService) Execute(userID, sellerID uint) error <span class="cov0" title="0">{
+        //Validaçōes obrigatórias (T-0001 - nāo pode seguir a si mesmo)
+        if userID == sellerID </span><span class="cov0" title="0">{
+                return domain.ErrSelfFollow
+        }</span>
+
+        //Valida existência dos usuários
+        <span class="cov0" title="0">if !s.repo.UserExists(userID) || !s.repo.UserExists(sellerID) </span><span class="cov0" title="0">{
+                return domain.ErrUserNotFound
+        }</span>
+
+        //Valida se o seller é de fato um vendedor
+        <span class="cov0" title="0">seller, err := s.repo.FindByID(sellerID)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if !seller.IsSeller </span><span class="cov0" title="0">{
+                return domain.ErrNotASeller
+        }</span>
+
+        <span class="cov0" title="0">return s.repo.CreateFollow(userID, sellerID)</span>
+}
+
+func (s *FollowService) GetFollowersCount(userID uint) (int, error) <span class="cov0" title="0">{
+        return s.repo.GetFollowersCount(userID)
+}</span>
+
+func (s *FollowService) GetFollowerList(userID uint, order string) ([]domain.User, error) <span class="cov0" title="0">{
+        return s.repo.GetFollowerList(userID, order)
+}</span>
+
+func (s *FollowService) GetFollowingList(userID uint, order string) ([]domain.User, error) <span class="cov0" title="0">{
+        return s.repo.GetFollowingList(userID, order)
+}</span>
+
+func (s *FollowService) Unfollow(userID, sellerID uint) error <span class="cov0" title="0">{
+        // Valida existência dos usuários
+        if !s.repo.UserExists(userID) || !s.repo.UserExists(sellerID) </span><span class="cov0" title="0">{
+                return domain.ErrUserNotFound
+        }</span>
+        // Valida se o seller é de fato vendedor (opcional)
+        <span class="cov0" title="0">seller, err := s.repo.FindByID(sellerID)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">if !seller.IsSeller </span><span class="cov0" title="0">{
+                return domain.ErrNotASeller
+        }</span>
+        <span class="cov0" title="0">return s.repo.DeleteFollow(userID, sellerID)</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package application
+
+import "github.com/RLdAB/API-Social-ML/internal/user/domain"
+
+type FollowersService struct {
+        repo domain.UserRepository
+}
+
+func (s *FollowersService) GetCount(userID uint) (int, error) <span class="cov0" title="0">{
+        if !s.repo.UserExists(userID) </span><span class="cov0" title="0">{
+                return 0, domain.ErrUserNotFound
+        }</span>
+
+        <span class="cov0" title="0">return s.repo.GetFollowersCount(userID)</span>
+}
+
+func (s *FollowersService) GetFollowingList(userID uint, order string) ([]domain.User, error) <span class="cov0" title="0">{
+        // Opcional - Adicionei validaçāo se o usuário existe
+        if !s.repo.UserExists(userID) </span><span class="cov0" title="0">{
+                return nil, domain.ErrUserNotFound
+        }</span>
+        <span class="cov0" title="0">return s.repo.GetFollowingList(userID, order)</span>
+}
+
+
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package application
+
+import (
+        "strings"
+        "time"
+
+        postDomain "github.com/RLdAB/API-Social-ML/internal/post/domain"
+        userDomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
+)
+
+type UserService struct {
+        userRepo userDomain.UserRepository
+        postRepo postDomain.PostRepository // Adicionamos a dependência
+}
+
+func NewUserService(userRepo userDomain.UserRepository, postRepo postDomain.PostRepository) *UserService <span class="cov8" title="1">{
+        return &amp;UserService{
+                userRepo: userRepo,
+                postRepo: postRepo,
+        }
+}</span>
+
+func (s *UserService) CreatePost(post *postDomain.Post) error <span class="cov0" title="0">{
+        // Validações movidas para o PostService
+        return s.postRepo.CreatePost(post)
+}</span>
+
+func (s *UserService) CreateUser(user *userDomain.User) error <span class="cov8" title="1">{
+        // Depois validar outras regras com orientaçāo do Luiz
+        if strings.TrimSpace(user.Name) == "" </span><span class="cov8" title="1">{
+                return userDomain.ErrInvalidUser
+        }</span>
+        <span class="cov8" title="1">return s.userRepo.CreateUser(user)</span>
+}
+
+func (s *UserService) GetRecentFollowedPosts(userID uint, weeks int, order string) ([]postDomain.Post, error) <span class="cov0" title="0">{
+        // 1. Validaçāo: o usuário existe?
+        if !s.userRepo.UserExists(userID) </span><span class="cov0" title="0">{
+                return nil, userDomain.ErrUserNotFound
+        }</span>
+        // 2. Busca os posts dos sellers seguidos
+        <span class="cov0" title="0">return s.postRepo.GetRecentFollowedPosts(userID, weeks, order)</span>
+}
+
+func (s *UserService) CountPromotionsBySeller(sellerId uint) (int, error) <span class="cov0" title="0">{
+        // Validaçāo: conferir se é vendedor válido (opcional)
+        seller, err := s.userRepo.FindByID(sellerId)
+        if err != nil </span><span class="cov0" title="0">{
+                return 0, err
+        }</span>
+        <span class="cov0" title="0">if !seller.IsSeller </span><span class="cov0" title="0">{
+                return 0, userDomain.ErrNotASeller
+        }</span>
+        <span class="cov0" title="0">return s.postRepo.CountPromotionsBySeller(sellerId)</span>
+}
+
+// só repassa a requisição ao repositório
+func (s *UserService) ListUsers() ([]userDomain.User, error) <span class="cov0" title="0">{
+        return s.userRepo.ListUsers()
+}</span>
+
+func (s *UserService) GetUserByID(id uint) (*userDomain.User, error) <span class="cov0" title="0">{
+        return s.userRepo.FindByID(id)
+}</span>
+
+func (s *UserService) UpdateUser(id uint, updated *userDomain.User) error <span class="cov0" title="0">{
+        // Validaçōes extra de negócio podem ser colocadas aqui.
+        if updated.Name == "" </span><span class="cov0" title="0">{
+                return userDomain.ErrInvalidUser // definir este erro em errors.go
+        }</span>
+        <span class="cov0" title="0">return s.userRepo.UpdateUser(id, updated)</span>
+}
+
+func (s *UserService) CreatePromoProduct(payload *postDomain.PromoProductPayload) error <span class="cov0" title="0">{
+
+        user, err := s.userRepo.FindByID(payload.UserID)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">if !user.IsSeller </span><span class="cov0" title="0">{
+                return userDomain.ErrNotASeller
+        }</span>
+
+        <span class="cov0" title="0">if !payload.HasPromo || payload.Discount &lt;= 0 </span><span class="cov0" title="0">{
+                return postDomain.ErrInvalidPromotion
+        }</span>
+        <span class="cov0" title="0">if payload.Date == "" </span><span class="cov0" title="0">{
+                return postDomain.ErrInvalidDate
+        }</span>
+
+        // Parse date
+        <span class="cov0" title="0">postDate, err := time.Parse("2006-01-02", payload.Date)
+        if err != nil </span><span class="cov0" title="0">{
+                return postDomain.ErrInvalidDate
+        }</span>
+
+        <span class="cov0" title="0">post := &amp;postDomain.Post{
+                UserID:      payload.UserID,
+                CreatedAt:   postDate,
+                ProductName: payload.Product.Name,
+                Price:       payload.Price,
+                HasPromo:    true,
+                Discount:    payload.Discount,
+        }
+
+        return s.postRepo.CreatePost(post)</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package domain
+
+import (
+        "errors"
+        "time"
+
+        "gorm.io/gorm"
+)
+
+type User struct {
+        ID         uint           `json:"id" gorm:"primaryKey"`
+        CreatedAt  time.Time      `json:"-"`
+        UpdateddAt time.Time      `json:"-"`
+        DeletedAt  gorm.DeletedAt `json:"-" gorm:"index"`
+
+        Name     string `json:"name" validate:"required,max=15"` // Validaçāo da documentaçāo
+        IsSeller bool   `json:"is_seller"`
+        //Adicionar outros campos depois do check do Luiz
+}
+
+type Follow struct {
+        FollowerID uint `gorm:"primaryKey;autoIncrement:false"`
+        SellerID   uint `gorm:"primaryKey;autoIncrement:false"`
+}
+
+var (
+        ErrUserNotFound     = errors.New("user not found")
+        ErrAlreadyFollowing = errors.New("already following")
+)
+
+// Validaçāo manual para a US-0001
+func (u *User) CanFollow(target *User) error <span class="cov8" title="1">{
+        if u.ID == target.ID </span><span class="cov8" title="1">{
+                return errors.New("cannot follow yourself")
+        }</span>
+        <span class="cov8" title="1">if !target.IsSeller </span><span class="cov8" title="1">{
+                return errors.New("target is not a seller")
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package api
+
+import (
+        userDomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
+)
+
+type UserResponse struct {
+        ID       uint   `json:"id"`
+        Name     string `json:"name"`
+        IsSeller bool   `json:"is_seller"`
+}
+
+func toUserResponse(u userDomain.User) UserResponse <span class="cov8" title="1">{
+        return UserResponse{
+                ID: u.ID, 
+                Name: u.Name, 
+                IsSeller: u.IsSeller}
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package api
+
+import (
+        "encoding/json"
+        "errors"
+        "log"
+        "net/http"
+        "strconv"
+        "time"
+
+        "github.com/go-chi/chi/v5"
+
+        postApp "github.com/RLdAB/API-Social-ML/internal/post/application"
+        postDomain "github.com/RLdAB/API-Social-ML/internal/post/domain"
+        userApp "github.com/RLdAB/API-Social-ML/internal/user/application"
+        "github.com/RLdAB/API-Social-ML/internal/user/domain"
+        userDomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
+)
+
+type UserHandlers struct {
+        followService *userApp.FollowService
+        userService   *userApp.UserService
+        postService   *postApp.PostService
+}
+
+// NewUserHandlers é o construtor recomendado para injeçāo de dependências
+func NewUserHandlers(
+        fs *userApp.FollowService,
+        us *userApp.UserService,
+        ps *postApp.PostService) *UserHandlers <span class="cov8" title="1">{
+        return &amp;UserHandlers{
+                followService: fs,
+                userService:   us,
+                postService:   ps,
+        }
+}</span>
+
+// GetFollowersCount godoc
+// @Summary Contagem de seguidores
+// @Description Retorna a quantidade de seguidores de um vendedor
+// @Tags Followers
+// @Produce json
+// @Param userId path int true "ID do usuário (vendedor)"
+// @Success 200 {object} api.FollowersCountResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /users/{userId}/followers/count [get]
+func (h *UserHandlers) GetFollowersCount(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        userID, err := strconv.Atoi(chi.URLParam(r, "userId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">count, err := h.followService.GetFollowersCount(uint(userID))
+        if err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(map[string]interface{}{
+                "followers_count": count,
+        })</span>
+}
+
+// GetFollowerList godoc
+// @Summary Lista de seguidores
+// @Description Retorna a lista de seguidores de um vendedor. Permite ordenação por nome.
+// @Tags Followers
+// @Produce json
+// @Param userId path int true "ID do usuário (vendedor)"
+// @Param order query string false "Ordenação" Enums(name_asc,name_desc)
+// @Success 200 {object} api.FollowersListResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /users/{userId}/followers/list [get]
+func (h *UserHandlers) GetFollowerList(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        userID, err := strconv.Atoi(chi.URLParam(r, "userId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+        <span class="cov0" title="0">order := r.URL.Query().Get("order")
+
+        list, err := h.followService.GetFollowerList(uint(userID), order)
+        if err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">resp := make([]UserResponse, 0, len(list))
+        for _, u := range list </span><span class="cov0" title="0">{
+                resp = append(resp, toUserResponse(u))
+        }</span>
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        _ = json.NewEncoder(w).Encode(map[string]interface{}{
+                "followers": resp,
+        })</span>
+}
+
+// GetFollowingList godoc
+// @Summary Lista de vendedores seguidos
+// @Description Retorna a lista de vendedores seguidos por um usuário. Permite ordenação por nome.
+// @Tags Following
+// @Produce json
+// @Param userId path int true "ID do usuário"
+// @Param order query string false "Ordenação" Enums(name_asc,name_desc)
+// @Success 200 {object} api.FollowingListResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /users/{userId}/following/list [get]
+// @Router /users/{userId}/followed/list [get]
+func (h *UserHandlers) GetFollowingList(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        userID, err := strconv.Atoi(chi.URLParam(r, "userId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+        <span class="cov0" title="0">order := r.URL.Query().Get("order")
+
+        list, err := h.followService.GetFollowingList(uint(userID), order)
+        if err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">resp := make([]UserResponse, 0, len(list))
+        for _, u := range list </span><span class="cov0" title="0">{
+                resp = append(resp, toUserResponse(u))
+        }</span>
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        _ = json.NewEncoder(w).Encode(map[string]interface{}{
+                "following": resp,
+        })</span>
+}
+
+// FollowUser godoc
+// @Summary Seguir vendedor
+// @Description Cria relacionamento de follow entre usuário e vendedor
+// @Tags Follow
+// @Produce json
+// @Param userId path int true "ID do usuário (follower)"
+// @Param sellerId path int true "ID do vendedor (seller)"
+// @Success 201 {object} api.FollowResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Failure 422 {object} api.ErrorResponse
+// @Router /users/{userId}/follow/{sellerId} [post]
+func (h *UserHandlers) FollowUser(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        // 1. Parse e validaçāo básica dos IDs
+        userID, err := strconv.Atoi(chi.URLParam(r, "userId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">sellerID, err := strconv.Atoi(chi.URLParam(r, "sellerId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid seller ID")
+                return
+        }</span>
+
+        // 2. Chamada do serviço da aplicaçāo
+        <span class="cov0" title="0">if err := h.followService.Execute(uint(userID), uint(sellerID)); err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        // 3. Resposta de sucesso
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        json.NewEncoder(w).Encode(map[string]interface{}{
+                "message": "follow relationship created sucessfully",
+        })</span>
+}
+
+// CreateUser godoc
+// @Summary Criar usuário
+// @Description Cria um novo usuário (seller ou buyer)
+// @Tags Users
+// @Accept json
+// @Produce json
+// @Param body body api.CreateUserRequest true "Dados do usuário"
+// @Success 201 {object} api.UserResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Router /users [post]
+func (h *UserHandlers) CreateUser(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        var user userDomain.User
+        if err := json.NewDecoder(r.Body).Decode(&amp;user); err != nil </span><span class="cov8" title="1">{
+                writeError(w, http.StatusBadRequest, "invalid request body")
+                return
+        }</span>
+
+        <span class="cov8" title="1">if user.Name == "" </span><span class="cov8" title="1">{
+                writeError(w, http.StatusBadRequest, "name is required")
+                return
+        }</span>
+
+        <span class="cov8" title="1">if err := h.userService.CreateUser(&amp;user); err != nil </span><span class="cov8" title="1">{
+                if err == userDomain.ErrInvalidUser </span><span class="cov8" title="1">{
+                        writeError(w, http.StatusBadRequest, err.Error())
+                        return
+                }</span>
+                <span class="cov8" title="1">handleServiceError(w, err)
+                return</span>
+        }
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        _ = json.NewEncoder(w).Encode(toUserResponse(user))</span>
+}
+
+// UnfollowUser godoc
+// @Summary Deixar de seguir vendedor
+// @Description Remove relacionamento de follow existente
+// @Tags Follow
+// @Param userId path int true "ID do usuário (follower)"
+// @Param sellerId path int true "ID do vendedor (seller)"
+// @Success 204 {string} string "No Content"
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /users/{userId}/follow/{sellerId} [put]
+func (h *UserHandlers) UnfollowUser(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        userID, err := strconv.Atoi(chi.URLParam(r, "userId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">sellerID, err := strconv.Atoi(chi.URLParam(r, "sellerId"))
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid seller ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">if err := h.followService.Unfollow(uint(userID), uint(sellerID)); err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">w.WriteHeader(http.StatusNoContent)</span> // 204 sem corpo (padrāo REST)
+}
+
+// GetRecentFollowedPosts godoc
+// @Summary Feed de publicações de vendedores seguidos
+// @Description Retorna publicações dos vendedores seguidos nas últimas semanas (default=2). Suporta ordenação por data.
+// @Tags Feed
+// @Produce json
+// @Param userId path int true "ID do usuário"
+// @Param order query string false "Ordenação" Enums(date_asc,date_desc)
+// @Param weeks query int false "Quantidade de semanas (default 2)"
+// @Success 200 {object} api.FollowedPostsResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /products/followed/latest/{userId} [get]
+// @Router /products/followed/{userId}/list [get]
+func (h *UserHandlers) GetRecentFollowedPosts(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        userID64, err := strconv.ParseUint(chi.URLParam(r, "userId"), 10, 32)
+        if err != nil || userID64 == 0 </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+        <span class="cov0" title="0">userID := uint(userID64)
+
+        weeks := 2
+        if val := r.URL.Query().Get("weeks"); val != "" </span><span class="cov0" title="0">{
+                wks, err := strconv.Atoi(val)
+                if err != nil || wks &lt;= 0 </span><span class="cov0" title="0">{
+                        writeError(w, http.StatusBadRequest, "invalid weeks")
+                        return
+                }</span>
+                <span class="cov0" title="0">weeks = wks</span>
+        }
+
+        <span class="cov0" title="0">order := r.URL.Query().Get("order")
+
+        log.Printf("Fetching posts for user %d, last %d weeks, order %s", userID, weeks, order)
+
+        posts, err := h.userService.GetRecentFollowedPosts(userID, weeks, order)
+        if err != nil </span><span class="cov0" title="0">{
+                if err == domain.ErrUserNotFound </span><span class="cov0" title="0">{
+                        writeError(w, http.StatusNotFound, err.Error())
+                        return
+                }</span>
+                <span class="cov0" title="0">handleServiceError(w, err)
+                return</span>
+        }
+
+        <span class="cov0" title="0">respPosts := make([]FeedPostResponse, 0, len(posts))
+        for _, p := range posts </span><span class="cov0" title="0">{
+                respPosts = append(respPosts, FeedPostResponse{
+                        ID:          p.ID,
+                        UserID:      p.UserID,
+                        ProductID:   p.ProductID,
+                        ProductName: p.ProductName,
+                        Category:    p.Category,
+                        Content:     p.Content,
+                        Price:       p.Price,
+                        HasPromo:    p.HasPromo,
+                        Discount:    p.Discount,
+                        CreatedAt:   p.CreatedAt.Format(time.RFC3339),
+                })
+        }</span>
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        _ = json.NewEncoder(w).Encode(map[string]interface{}{
+                "user_id": userID,
+                "weeks":   weeks,
+                "count":   len(respPosts),
+                "posts":   respPosts,
+        })</span>
+}
+
+// CountPromotionsBySeller godoc
+// @Summary Contagem de promoções por vendedor
+// @Description Retorna a quantidade de publicações promocionais de um vendedor
+// @Tags Promotions
+// @Produce json
+// @Param sellerId path int true "ID do vendedor"
+// @Success 200 {object} api.SellerPromotionsCountResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /sellers/{sellerId}/promotions/count [get]
+func (h *UserHandlers) CountPromotionsBySeller(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        sellerID, err := strconv.ParseUint(chi.URLParam(r, "sellerId"), 10, 32)
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid seller ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">count, err := h.userService.CountPromotionsBySeller(uint(sellerID))
+        if err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(map[string]interface{}{
+                "seller_id":   sellerID,
+                "promo_count": count,
+        })</span>
+}
+
+func (h *UserHandlers) CreatePost(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        var post postDomain.Post
+        if err := json.NewDecoder(r.Body).Decode(&amp;post); err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid request body")
+                return
+        }</span>
+        <span class="cov0" title="0">if err := h.userService.CreatePost(&amp;post); err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(http.StatusCreated)
+        json.NewEncoder(w).Encode(post)</span>
+}
+
+// ListUsers godoc
+// @Summary Listar usuários
+// @Description Retorna todos os usuários
+// @Tags Users
+// @Produce json
+// @Success 200 {object} api.UsersListResponse
+// @Router /users [get]
+func (h *UserHandlers) ListUsers(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        users, err := h.userService.ListUsers()
+        if err != nil </span><span class="cov0" title="0">{
+                handleServiceError(w, err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">resp := make([]UserResponse, 0, len(users))
+        for _, u := range users </span><span class="cov0" title="0">{
+                resp = append(resp, toUserResponse(u))
+        }</span>
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        _ = json.NewEncoder(w).Encode(map[string]interface{}{
+                "users": resp,
+        })</span>
+}
+
+// GetUserByID godoc
+// @Summary Detalhar usuário
+// @Description Retorna um usuário pelo ID
+// @Tags Users
+// @Produce json
+// @Param userId path int true "ID do usuário"
+// @Success 200 {object} api.UserResponse
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /users/{userId} [get]
+func (h *UserHandlers) GetUserByID(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        // Convertendo para uint diretamente
+        userID, err := strconv.ParseUint(chi.URLParam(r, "userId"), 10, 32)
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">user, err := h.userService.GetUserByID(uint(userID))
+        if err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, domain.ErrUserNotFound) </span><span class="cov0" title="0">{
+                        writeError(w, http.StatusNotFound, err.Error())
+                        return
+                }</span>
+                <span class="cov0" title="0">handleServiceError(w, err)
+                return</span>
+        }
+
+        <span class="cov0" title="0">w.Header().Set("Content-Type", "application/json")
+        json.NewEncoder(w).Encode(user)</span>
+}
+
+// UpdateUser godoc
+// @Summary Atualizar usuário
+// @Description Atualiza nome e/ou flag de vendedor
+// @Tags Users
+// @Accept json
+// @Param userId path int true "ID do usuário"
+// @Param body body api.CreateUserRequest true "Campos atualizáveis"
+// @Success 204 {string} string "No Content"
+// @Failure 400 {object} api.ErrorResponse
+// @Failure 404 {object} api.ErrorResponse
+// @Router /users/{userId} [put]
+func (h *UserHandlers) UpdateUser(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        // Convertendo para uint
+        userID, err := strconv.ParseUint(chi.URLParam(r, "userId"), 10, 32)
+        if err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid user ID")
+                return
+        }</span>
+
+        <span class="cov0" title="0">var updated domain.User
+        if err := json.NewDecoder(r.Body).Decode(&amp;updated); err != nil </span><span class="cov0" title="0">{
+                writeError(w, http.StatusBadRequest, "invalid request body")
+                return
+        }</span>
+
+        <span class="cov0" title="0">if err := h.userService.UpdateUser(uint(userID), &amp;updated); err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, domain.ErrUserNotFound) </span><span class="cov0" title="0">{
+                        writeError(w, http.StatusNotFound, err.Error())
+                        return
+                }</span>
+                <span class="cov0" title="0">handleServiceError(w, err)
+                return</span>
+        }
+
+        <span class="cov0" title="0">w.WriteHeader(http.StatusNoContent)</span>
+}
+
+// handlerServiceError mapeia erros de domínio para códigos HTTP apropriados
+func handleServiceError(w http.ResponseWriter, err error) <span class="cov8" title="1">{
+        switch err </span>{
+        case domain.ErrUserNotFound:<span class="cov0" title="0">
+                writeError(w, http.StatusNotFound, err.Error())</span>
+        case domain.ErrAlreadyFollowing:<span class="cov0" title="0">
+                writeError(w, http.StatusBadRequest, err.Error())</span>
+        case domain.ErrSelfFollow:<span class="cov0" title="0">
+                writeError(w, http.StatusBadRequest, err.Error())</span>
+        case domain.ErrNotASeller:<span class="cov0" title="0">
+                writeError(w, http.StatusUnprocessableEntity, err.Error())</span>
+        default:<span class="cov8" title="1">
+                writeError(w, http.StatusInternalServerError, "internal server error")</span>
+        }
+}
+
+// writeError é um helper genérico para respostas do erro
+func writeError(w http.ResponseWriter, code int, message string) <span class="cov8" title="1">{
+        w.Header().Set("Content-Type", "application/json")
+        w.WriteHeader(code)
+        json.NewEncoder(w).Encode(map[string]string{
+                "error": message,
+        })
+}</span>
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package persistence
+
+import (
+        "fmt"
+        "log"
+        "os"
+        "time"
+
+        postdomain "github.com/RLdAB/API-Social-ML/internal/post/domain"
+        userdomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
+        "gorm.io/driver/postgres"
+        "gorm.io/gorm"
+)
+
+// getEnv retorna a variável de ambiente ou um default.
+func getEnv(key, def string) string <span class="cov0" title="0">{
+        if v := os.Getenv(key); v != "" </span><span class="cov0" title="0">{
+                return v
+        }</span>
+        <span class="cov0" title="0">return def</span>
+}
+
+// NewDB inicializa e retorna a conexão com o banco e executa as migrations.
+// Funciona tanto local (host=localhost) quanto via docker-compose (host=postgres).
+func NewDB() *gorm.DB <span class="cov0" title="0">{
+        host := getEnv("DB_HOST", "localhost")
+        port := getEnv("DB_PORT", "5432")
+        user := getEnv("DB_USER", "socialmeli")
+        pass := getEnv("DB_PASSWORD", "socialmeli")
+        name := getEnv("DB_NAME", "socialmeli")
+        ssl := getEnv("DB_SSLMODE", "disable")
+
+        dsn := fmt.Sprintf(
+                "host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=UTC",
+                host, user, pass, name, port, ssl,
+        )
+
+        // Pequeno retry (ajuda muito no Docker, quando o Postgres ainda está subindo)
+        var db *gorm.DB
+        var err error
+        for i := 1; i &lt;= 10; i++ </span><span class="cov0" title="0">{
+                db, err = gorm.Open(postgres.Open(dsn), &amp;gorm.Config{})
+                if err == nil </span><span class="cov0" title="0">{
+                        break</span>
+                }
+                <span class="cov0" title="0">log.Printf("tentativa %d/10: falha ao conectar ao banco (%v)", i, err)
+                time.Sleep(2 * time.Second)</span>
+        }
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("falha ao conectar ao banco: %v", err)
+        }</span>
+
+        // Migração das tabelas:
+        <span class="cov0" title="0">if err := db.AutoMigrate(
+                &amp;userdomain.User{},
+                &amp;userdomain.Follow{},
+                &amp;postdomain.Post{},
+        ); err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("falha ao executar AutoMigrate: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">log.Println("Banco conectado e migrações executadas com sucesso")
+        return db</span>
+}</pre>
+		
+		<pre class="file" id="file7" style="display: none">package persistence
+
+import (
+        "errors"
+        "sort"
+
+        userDomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
+        "gorm.io/gorm"
+)
+
+// UserRepo implementa a interface UserRepository
+type GormUserRepository struct {
+        db *gorm.DB
+}
+
+// NewUserRepository deve ser exportado (letra maiúscula)
+func NewUserRepository(db *gorm.DB) userDomain.UserRepository <span class="cov0" title="0">{
+        return &amp;GormUserRepository{db: db}
+}</span>
+
+// CreateUser salva um novo usuário
+func (r *GormUserRepository) CreateUser(user *userDomain.User) error <span class="cov0" title="0">{
+        return r.db.Create(user).Error
+}</span>
+
+// FindByID retorna um usuário pelo ID
+func (r *GormUserRepository) FindByID(id uint) (*userDomain.User, error) <span class="cov0" title="0">{
+        var user userDomain.User
+        if err := r.db.First(&amp;user, id).Error; err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
+                        return nil, userDomain.ErrUserNotFound
+                }</span>
+                <span class="cov0" title="0">return nil, err</span>
+        }
+        <span class="cov0" title="0">return &amp;user, nil</span>
+}
+
+// CreateFollow implementa US-0001 (Seguir usuário)
+func (r *GormUserRepository) CreateFollow(followerID, sellerID uint) error <span class="cov0" title="0">{
+        // Verifica se a relaçāo já existe
+        var existing userDomain.Follow
+        if err := r.db.Where("follower_id = ? AND seller_id = ?", followerID, sellerID).First(&amp;existing).Error; err == nil </span><span class="cov0" title="0">{
+                return userDomain.ErrAlreadyFollowing
+        }</span>
+
+        <span class="cov0" title="0">return r.db.Create(&amp;userDomain.Follow{
+                FollowerID: followerID,
+                SellerID:   sellerID,
+        }).Error</span>
+}
+
+// DeleteFollow remove follow entre followerID e sellerID
+func (r *GormUserRepository) DeleteFollow(followerID, sellerID uint) error <span class="cov0" title="0">{
+        return r.db.Where("follower_id = ? AND seller_id = ?", followerID, sellerID).Delete(&amp;userDomain.Follow{}).Error
+}</span>
+
+// GetFollowersList implementa US-0003/0008 (Listar seguidores com ordenaçāo)
+func (r *GormUserRepository) GetFollowerList(userID uint, order string) ([]userDomain.User, error) <span class="cov0" title="0">{
+        var followers []userDomain.User
+
+        // Query (consulta ao banco de dados) base de join (coluna comum entre duas tabelas) para seguidores
+        query := r.db.Table("users").
+                Joins("JOIN follows ON users.id = follows.follower_id").
+                Where("follows.seller_id = ?", userID)
+
+        // Executa a query
+        if err := query.Find(&amp;followers).Error; err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // Ordenaçāo (US-0008)
+        <span class="cov0" title="0">switch order </span>{
+        case "name_asc":<span class="cov0" title="0">
+                sort.Slice(followers, func(i, j int) bool </span><span class="cov0" title="0">{
+                        return followers[i].Name &lt; followers[j].Name
+                }</span>)
+        case "name_desc":<span class="cov0" title="0">
+                sort.Slice(followers, func(i, j int) bool </span><span class="cov0" title="0">{
+                        return followers[i].Name &gt; followers[j].Name
+                }</span>)
+        default:<span class="cov0" title="0">
+                // Sem ordenaçāo ou ordenaçāo inválida, só retorna
+                return nil, errors.New("invalid order parameter (use name_asc ou name_desc)")</span>
+        }
+
+        <span class="cov0" title="0">return followers, nil</span>
+}
+
+// GetFollowingList retorna quem o usuário está seguindo, com ordenaçāo
+func (r *GormUserRepository) GetFollowingList(userID uint, order string) ([]userDomain.User, error) <span class="cov0" title="0">{
+        var following []userDomain.User
+        // join para seguidos
+        query := r.db.Table("users").
+                Joins("JOIN follows ON users.id = follows.seller_id").
+                Where("follows.follower_id = ?", userID)
+        if err := query.Find(&amp;following).Error; err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">switch order </span>{
+        case "name_asc":<span class="cov0" title="0">
+                sort.Slice(following, func(i, j int) bool </span><span class="cov0" title="0">{
+                        return following[i].Name &lt; following[j].Name
+                }</span>)
+        case "name_desc":<span class="cov0" title="0">
+                sort.Slice(following, func(i, j int) bool </span><span class="cov0" title="0">{
+                        return following[i].Name &gt; following[j].Name
+                }</span>)
+        default:<span class="cov0" title="0">
+                //Sem ordenaçāo ou ordenaçāo inválida, só retorna
+                return nil, errors.New("invalid order parameter (use name_asc ou name_desc)")</span>
+        }
+        <span class="cov0" title="0">return following, nil</span>
+}
+
+// GetFollowersCount retorna o número de seguidores de um usuário
+func (r *GormUserRepository) GetFollowersCount(userID uint) (int, error) <span class="cov0" title="0">{
+        var count int64
+        err := r.db.Model(&amp;userDomain.Follow{}).
+                Where("seller_id = ?", userID).
+                Count(&amp;count).Error
+        return int(count), err
+}</span>
+
+// UserExists verifica existência do usuário (T-0001)
+func (r *GormUserRepository) UserExists(id uint) bool <span class="cov0" title="0">{
+        var count int64
+        r.db.Model(&amp;userDomain.User{}).
+                Where("id = ?", id).
+                Count(&amp;count)
+        return count &gt; 0
+}</span>
+
+func (r *GormUserRepository) UpdateUser(id uint, updated *userDomain.User) error <span class="cov0" title="0">{
+        var user userDomain.User
+        // Procurar usuário existente
+        if err := r.db.First(&amp;user, id).Error; err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
+                        return userDomain.ErrUserNotFound
+                }</span>
+                <span class="cov0" title="0">return err</span>
+        }
+
+        // Atualizar campos (aquilo que pode/merce ser atualizado)
+        <span class="cov0" title="0">user.Name = updated.Name
+        user.IsSeller = updated.IsSeller
+
+        // Salvar no banco
+        return r.db.Save(&amp;user).Error</span>
+}
+
+func (r *GormUserRepository) ListUsers() ([]userDomain.User, error) <span class="cov0" title="0">{
+        var users []userDomain.User
+        // r.db.Find(&amp;users) busca todos os registros da tabela users e preenche o slice
+        err := r.db.Find(&amp;users).Error
+        return users, err
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package utils
+
+import "time"
+
+func ParseDateOrNow(dateStr string) time.Time <span class="cov0" title="0">{
+        layout := "02-01-2006" // dd-MM-yyyy
+        t, err := time.Parse(layout, dateStr)
+        if err != nil </span><span class="cov0" title="0">{
+                return time.Now()
+        }</span>
+        <span class="cov0" title="0">return t</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

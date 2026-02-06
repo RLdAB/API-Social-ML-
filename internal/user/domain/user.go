@@ -8,14 +8,16 @@ import (
 )
 
 type User struct {
-	ID         uint           `json:"id" gorm:"primaryKey"`
-	CreatedAt  time.Time      `json:"-"`
-	UpdateddAt time.Time      `json:"-"`
-	DeletedAt  gorm.DeletedAt `json:"-" gorm:"index"`
+	ID        uint           `json:"id" gorm:"primaryKey"`
+	CreatedAt time.Time      `json:"-"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
 
 	Name     string `json:"name" validate:"required,max=15"` // Validaçāo da documentaçāo
 	IsSeller bool   `json:"is_seller"`
 	//Adicionar outros campos depois do check do Luiz
+
+	Password string `gorm:"column:password;type:varchar(255)" json:"-"`
 }
 
 type Follow struct {

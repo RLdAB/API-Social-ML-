@@ -14,6 +14,7 @@ import (
 	_ "github.com/RLdAB/API-Social-ML/docs"
 	httpSwagger "github.com/swaggo/http-swagger/v2"
 
+	"github.com/RLdAB/API-Social-ML/internal/platform/migrations"
 	postApplication "github.com/RLdAB/API-Social-ML/internal/post/application"
 	postApi "github.com/RLdAB/API-Social-ML/internal/post/infrastructure/api"
 	"github.com/RLdAB/API-Social-ML/internal/post/infrastructure/persistence"
@@ -35,8 +36,20 @@ func main() {
 	log.Println("Porta definida")
 	db := userPersistence.NewDB()
 	log.Println("Banco conectado")
+
+	err := migrations.Up(db, migrations.Config{
+		MigrationsPath: "./migrations",
+		DBName:         os.Getenv("DB_NAME"),
+	})
+	if err != nil {
+		log.Fatalf("Falha ao rodar migrations: %v", err)
+	}
+	log.Println("Migrations OK")
+
 	//Repositório (banco de dados/mock)
-	userRepo := userPersistence.NewUserRepository(db) //Implemente esta funçāo
+	userRepo := userPersistence.NewUserRepository(db)
+	authService := userApplication.NewAuthService(userRepo)
+	authHandlers := userApi.NewAuthHandlers(authService)
 	postRepo := persistence.NewPostRepository(db)
 	log.Println("Repo OK")
 	//Serviços de Aplicaçāo
@@ -63,7 +76,7 @@ func main() {
 	))
 
 	// 3) rotas da API
-	setupRoutes(r, userHandler, postHandlers)
+	setupRoutes(r, userHandler, postHandlers, authHandlers)
 	log.Println("Rotas OK")
 	log.Println("Iniciando API Social Meli")
 	// 4 - Inicializaçāo do Servidor

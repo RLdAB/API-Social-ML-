@@ -23,8 +23,9 @@ type UsersListResponse struct {
 }
 
 type CreateUserRequest struct {
-	Name     string `json:"name"`
-	IsSeller bool   `json:"is_seller"`
+	Name     string  `json:"name"`
+	IsSeller bool    `json:"is_seller"`
+	Password *string `json:"password,omitempty"`
 }
 
 type CreatePostRequest struct {
@@ -110,4 +111,14 @@ type FeedPostResponse struct {
 	HasPromo    bool    `json:"has_promo"`
 	Discount    float64 `json:"discount,omitempty"`
 	CreatedAt   string  `json:"created_at"`
+}
+
+type LoginRequest struct {
+	Name     string `json:"name"`
+	Password string `json:"password"`
+}
+
+type LoginResponse struct {
+	Message string       `json:"message"`
+	User    UserResponse `json:"user"`
 }
