@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/RLdAB/API-Social-ML/internal/user/domain"
+	userDomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
 )
 
 type mockFollowRepo struct {
@@ -145,4 +146,8 @@ func TestFollowService_Execute_FindByIDError(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error, got nil")
 	}
+}
+
+func (m *mockFollowRepo) GetUserByName(name string) (*userDomain.User, error) {
+	return nil, nil
 }

@@ -104,3 +104,7 @@ func (m *mockUserRepo) ListUsers() ([]userDomain.User, error) {
 func (m *mockUserRepo) UpdateUser(id uint, user *userDomain.User) error {
 	return m.updateErr
 }
+
+func (m *mockUserRepo) GetUserByName(name string) (*userDomain.User, error) {
+	return nil, nil
+}

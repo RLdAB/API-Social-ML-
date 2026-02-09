@@ -2,12 +2,12 @@ package main
 
 import (
 	postapi "github.com/RLdAB/API-Social-ML/internal/post/infrastructure/api"
-	"github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api"
 	userapi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api"
+	authApi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api/auth"
 	"github.com/go-chi/chi/v5"
 )
 
-func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *postapi.PostHandlers, authHandlers *api.AuthHandlers) {
+func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *postapi.PostHandlers, authHandlers *authApi.AuthHandlers) {
 	// ========== USERS ==========
 	r.Route("/users", func(r chi.Router) {
 		// CRUD

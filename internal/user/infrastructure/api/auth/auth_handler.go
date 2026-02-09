@@ -1,4 +1,4 @@
-package api
+package auth
 
 import (
 	"encoding/json"
@@ -25,10 +25,10 @@ func NewAuthHandlers(authService interface {
 // @Tags Auth
 // @Accept json
 // @Produce json
-// @Param body body api.LoginRequest true "Credenciais"
-// @Sucess 200 {object} api.LoginResponse
-// @Failure 400 {object} api.ErrorResponse
-// @Failure 401 {object} api.ErrorResponse
+// @Param body body auth.LoginRequest true "Credenciais"
+// @Success 200 {object} auth.LoginResponse
+// @Failure 400 {object} auth.ErrorResponse
+// @Failure 401 {object} auth.ErrorResponse
 // @Router /auth/login [post]
 func (h *AuthHandlers) Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest

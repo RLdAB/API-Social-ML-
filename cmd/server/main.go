@@ -19,7 +19,9 @@ import (
 	postApi "github.com/RLdAB/API-Social-ML/internal/post/infrastructure/api"
 	"github.com/RLdAB/API-Social-ML/internal/post/infrastructure/persistence"
 	userApplication "github.com/RLdAB/API-Social-ML/internal/user/application"
+	authApplication "github.com/RLdAB/API-Social-ML/internal/user/application/auth"
 	userApi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api"
+	authApi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api/auth"
 	userPersistence "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/persistence"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -48,8 +50,8 @@ func main() {
 
 	//Repositório (banco de dados/mock)
 	userRepo := userPersistence.NewUserRepository(db)
-	authService := userApplication.NewAuthService(userRepo)
-	authHandlers := userApi.NewAuthHandlers(authService)
+	authService := authApplication.NewAuthService(userRepo)
+	authHandlers := authApi.NewAuthHandlers(authService)
 	postRepo := persistence.NewPostRepository(db)
 	log.Println("Repo OK")
 	//Serviços de Aplicaçāo

@@ -203,3 +203,7 @@ func TestUserService_ListUsers_Error(t *testing.T) {
 		t.Fatalf("expected error, got nil")
 	}
 }
+
+func (ur *userRepoForUserService) GetUserByName(name string) (*userDomain.User, error) {
+	return nil, nil
+}

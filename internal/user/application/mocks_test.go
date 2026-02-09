@@ -28,3 +28,6 @@ func (m *mockUserRepo) GetFollowingList(userID uint, order string) ([]userDomain
 }
 func (m *mockUserRepo) ListUsers() ([]userDomain.User, error)           { return nil, nil }
 func (m *mockUserRepo) UpdateUser(id uint, user *userDomain.User) error { return nil }
+func (m *mockUserRepo) GetUserByName(name string) (*userDomain.User, error) {
+	return nil, nil
+}

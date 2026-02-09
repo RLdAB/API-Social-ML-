@@ -21,5 +21,3 @@ func (s *FollowersService) GetFollowingList(userID uint, order string) ([]domain
 	}
 	return s.repo.GetFollowingList(userID, order)
 }
-
-
