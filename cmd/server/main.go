@@ -25,6 +25,7 @@ import (
 	userPersistence "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/persistence"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 )
 
 func main() {
@@ -70,6 +71,15 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	//r.Use(middleware.RedirectSlashes)
+
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   []string{"http://localhost:5173"},
+		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+		ExposedHeaders:   []string{"Link"},
+		AllowCredentials: false,
+		MaxAge:           300,
+	}))
 
 	// 2) rota do swagger antes ou depois do setupRoutes (tanto faz),
 	// desde que ainda não tenha chamado r.Use depois.
