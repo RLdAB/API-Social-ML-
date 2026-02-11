@@ -35,5 +35,3 @@ type PublishPromoRequest struct {
 	Discount float64 `json:"discount"`
 	Date     string  `json:"date,omitempty"`
 }
-
-

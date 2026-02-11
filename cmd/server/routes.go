@@ -3,10 +3,11 @@ package main
 import (
 	postapi "github.com/RLdAB/API-Social-ML/internal/post/infrastructure/api"
 	userapi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api"
+	authApi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api/auth"
 	"github.com/go-chi/chi/v5"
 )
 
-func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *postapi.PostHandlers) {
+func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *postapi.PostHandlers, authHandlers *authApi.AuthHandlers) {
 	// ========== USERS ==========
 	r.Route("/users", func(r chi.Router) {
 		// CRUD
@@ -45,5 +46,7 @@ func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *p
 
 	// Métricas promo (US-0011)
 	r.Get("/sellers/{sellerId}/promotions/count", userHandlers.CountPromotionsBySeller)
+
+	r.Post("/auth/login", authHandlers.Login)
 
 }

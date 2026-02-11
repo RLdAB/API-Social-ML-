@@ -12,7 +12,7 @@ type UserResponse struct {
 
 func toUserResponse(u userDomain.User) UserResponse {
 	return UserResponse{
-		ID: u.ID, 
-		Name: u.Name, 
+		ID:       u.ID,
+		Name:     u.Name,
 		IsSeller: u.IsSeller}
 }

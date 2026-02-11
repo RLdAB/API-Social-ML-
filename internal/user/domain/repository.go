@@ -19,4 +19,5 @@ type UserRepository interface {
 	// Operaçōes adicionais
 	ListUsers() ([]User, error)
 	UpdateUser(id uint, user *User) error
+	GetUserByName(name string) (*User, error)
 }

@@ -15,6 +15,52 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/auth/login": {
+            "post": {
+                "description": "Autentica usuário por name + password",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login",
+                "parameters": [
+                    {
+                        "description": "Credenciais",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/auth.LoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/auth.LoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/auth.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/auth.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/products/followed/latest/{userId}": {
             "get": {
                 "description": "Retorna publicações dos vendedores seguidos nas últimas semanas (default=2). Suporta ordenação por data.",
@@ -60,13 +106,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -117,13 +163,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -166,19 +212,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -213,19 +259,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -259,25 +305,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.PostResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.PostResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
-                            "$ref": "#/definitions/internal_post_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -312,13 +358,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -376,7 +422,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -411,13 +457,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -459,13 +505,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -504,13 +550,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -550,19 +596,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "422": {
                         "description": "Unprocessable Entity",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -607,13 +653,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -648,13 +694,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -699,13 +745,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -750,13 +796,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/internal_user_infrastructure_api.ErrorResponse"
+                            "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse"
                         }
                     }
                 }
@@ -771,6 +817,9 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "name": {
+                    "type": "string"
+                },
+                "password": {
                     "type": "string"
                 }
             }
@@ -891,7 +940,7 @@ const docTemplate = `{
                 "posts": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/internal_post_infrastructure_api.PostResponse"
+                        "$ref": "#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.PostResponse"
                     }
                 },
                 "user_id": {
@@ -1027,7 +1076,7 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_post_infrastructure_api.ErrorResponse": {
+        "auth.ErrorResponse": {
             "type": "object",
             "properties": {
                 "error": {
@@ -1035,7 +1084,51 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_post_infrastructure_api.PostResponse": {
+        "auth.LoginRequest": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "auth.LoginResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "user": {
+                    "$ref": "#/definitions/auth.UserResponse"
+                }
+            }
+        },
+        "auth.UserResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "is_seller": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.PostResponse": {
             "type": "object",
             "properties": {
                 "category": {
@@ -1073,7 +1166,7 @@ const docTemplate = `{
                 }
             }
         },
-        "internal_user_infrastructure_api.ErrorResponse": {
+        "github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse": {
             "type": "object",
             "properties": {
                 "error": {

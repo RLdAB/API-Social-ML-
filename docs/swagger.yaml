@@ -6,6 +6,8 @@ definitions:
         type: boolean
       name:
         type: string
+      password:
+        type: string
     type: object
   api.FeedPostResponse:
     properties:
@@ -82,7 +84,7 @@ definitions:
     properties:
       posts:
         items:
-          $ref: '#/definitions/internal_post_infrastructure_api.PostResponse'
+          $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.PostResponse'
         type: array
       user_id:
         type: integer
@@ -170,12 +172,40 @@ definitions:
           $ref: '#/definitions/api.UserResponse'
         type: array
     type: object
-  internal_post_infrastructure_api.ErrorResponse:
+  auth.ErrorResponse:
     properties:
       error:
         type: string
     type: object
-  internal_post_infrastructure_api.PostResponse:
+  auth.LoginRequest:
+    properties:
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  auth.LoginResponse:
+    properties:
+      message:
+        type: string
+      user:
+        $ref: '#/definitions/auth.UserResponse'
+    type: object
+  auth.UserResponse:
+    properties:
+      id:
+        type: integer
+      is_seller:
+        type: boolean
+      name:
+        type: string
+    type: object
+  github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.PostResponse:
     properties:
       category:
         type: integer
@@ -200,7 +230,7 @@ definitions:
       user_id:
         type: integer
     type: object
-  internal_user_infrastructure_api.ErrorResponse:
+  github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse:
     properties:
       error:
         type: string
@@ -211,6 +241,36 @@ info:
   title: SocialMeli API
   version: "1.0"
 paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Autentica usuário por name + password
+      parameters:
+      - description: Credenciais
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: Login
+      tags:
+      - Auth
   /products/followed/{userId}/list:
     get:
       description: Retorna publicações dos vendedores seguidos nas últimas semanas
@@ -242,11 +302,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Feed de publicações de vendedores seguidos
       tags:
       - Feed
@@ -281,11 +341,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Feed de publicações de vendedores seguidos
       tags:
       - Feed
@@ -314,15 +374,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
         "422":
           description: Unprocessable Entity
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
       summary: Publicar produto promocional
       tags:
       - Promotions
@@ -345,15 +405,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
         "422":
           description: Unprocessable Entity
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
       summary: Listar publicaçōes promocionais do vendedor
       tags:
       - Promotions
@@ -376,19 +436,19 @@ paths:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.PostResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.PostResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
         "422":
           description: Unprocessable Entity
           schema:
-            $ref: '#/definitions/internal_post_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_post_infrastructure_api.ErrorResponse'
       summary: Publicar produto
       tags:
       - Products
@@ -411,11 +471,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Contagem de promoções por vendedor
       tags:
       - Promotions
@@ -453,7 +513,7 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Criar usuário
       tags:
       - Users
@@ -476,11 +536,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Detalhar usuário
       tags:
       - Users
@@ -508,11 +568,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Atualizar usuário
       tags:
       - Users
@@ -540,15 +600,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "422":
           description: Unprocessable Entity
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Seguir vendedor
       tags:
       - Follow
@@ -573,11 +633,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Deixar de seguir vendedor
       tags:
       - Follow
@@ -608,11 +668,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Lista de vendedores seguidos
       tags:
       - Following
@@ -635,11 +695,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Contagem de seguidores
       tags:
       - Followers
@@ -670,11 +730,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Lista de seguidores
       tags:
       - Followers
@@ -705,11 +765,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/internal_user_infrastructure_api.ErrorResponse'
+            $ref: '#/definitions/github_com_RLdAB_API-Social-ML_internal_user_infrastructure_api.ErrorResponse'
       summary: Lista de vendedores seguidos
       tags:
       - Following

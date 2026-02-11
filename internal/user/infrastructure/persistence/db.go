@@ -6,8 +6,6 @@ import (
 	"os"
 	"time"
 
-	postdomain "github.com/RLdAB/API-Social-ML/internal/post/domain"
-	userdomain "github.com/RLdAB/API-Social-ML/internal/user/domain"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -48,15 +46,6 @@ func NewDB() *gorm.DB {
 	}
 	if err != nil {
 		log.Fatalf("falha ao conectar ao banco: %v", err)
-	}
-
-	// Migração das tabelas:
-	if err := db.AutoMigrate(
-		&userdomain.User{},
-		&userdomain.Follow{},
-		&postdomain.Post{},
-	); err != nil {
-		log.Fatalf("falha ao executar AutoMigrate: %v", err)
 	}
 
 	log.Println("Banco conectado e migrações executadas com sucesso")
