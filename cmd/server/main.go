@@ -26,6 +26,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+	"github.com/RLdAB/API-Social-ML/internal/platform/http/middlewares"
 )
 
 func main() {
@@ -70,6 +71,7 @@ func main() {
 	// 1) middlewares primeiro
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
+	r.Use(middlewares.ResponseTimeHeader)
 	//r.Use(middleware.RedirectSlashes)
 
 	r.Use(cors.Handler(cors.Options{
