@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/RLdAB/API-Social-ML/internal/platform/http/middlewares"
 	postapi "github.com/RLdAB/API-Social-ML/internal/post/infrastructure/api"
 	userapi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api"
 	authApi "github.com/RLdAB/API-Social-ML/internal/user/infrastructure/api/auth"
@@ -13,27 +14,35 @@ func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *p
 		// CRUD
 		r.Post("/", userHandlers.CreateUser)
 		r.Get("/", userHandlers.ListUsers)
-		r.Get("/{userId}", userHandlers.GetUserByID)
-		r.Put("/{userId}", userHandlers.UpdateUser)
 
-		// Follow / Unfollow (US-0001 / US-0007)
-		r.Post("/{userId}/follow/{sellerId}", userHandlers.FollowUser)
-		r.Put("/{userId}/follow/{sellerId}", userHandlers.UnfollowUser)
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/{userId}", userHandlers.GetUserByID)
+		r.With(middlewares.ValidateIntURLParam("userId")).Put("/{userId}", userHandlers.UpdateUser)
 
-		// Followers (US-0002 / US-0003 / US-0008 via ?order=name_asc|name_desc)
-		r.Get("/{userId}/followers/count", userHandlers.GetFollowersCount)
-		r.Get("/{userId}/followers/list", userHandlers.GetFollowerList)
+		// follow/unfollow: valida userId e sellerId
+		r.With(
+			middlewares.ValidateIntURLParam("userId"),
+			middlewares.ValidateIntURLParam("sellerId"),
+		).Post("/{userId}/follow/{sellerId}", userHandlers.FollowUser)
 
-		// Following (US-0004 / US-0008 via ?order=name_asc|name_desc)
-		r.Get("/{userId}/following/list", userHandlers.GetFollowingList)
-		// Alias compatível com enunciado
-		r.Get("/{userId}/followed/list", userHandlers.GetFollowingList)
+		r.With(
+			middlewares.ValidateIntURLParam("userId"),
+			middlewares.ValidateIntURLParam("sellerId"),
+		).Put("/{userId}/follow/{sellerId}", userHandlers.UnfollowUser)
+
+		// followers: valida userId
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/{userId}/followers/count", userHandlers.GetFollowersCount)
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/{userId}/followers/list", userHandlers.GetFollowerList)
+
+		// following/followed: valida userId
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/{userId}/following/list", userHandlers.GetFollowingList)
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/{userId}/followed/list", userHandlers.GetFollowingList)
+
 	})
 
-	// Feed de seguidos (US-0006 / US-0009)
+	// valida `userId`
 	r.Route("/products/followed", func(r chi.Router) {
-		r.Get("/latest/{userId}", userHandlers.GetRecentFollowedPosts) // latest (últimas 2 semanas)
-		r.Get("/{userId}/list", userHandlers.GetRecentFollowedPosts)   // list + order=date_asc|date_desc
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/latest/{userId}", userHandlers.GetRecentFollowedPosts) // latest (últimas 2 semanas)
+		r.With(middlewares.ValidateIntURLParam("userId")).Get("/{userId}/list", userHandlers.GetRecentFollowedPosts)   // list + order=date_asc|date_desc
 	})
 
 	// Produtos (US-0005) e Promoções (US-0010)
@@ -44,8 +53,8 @@ func setupRoutes(r *chi.Mux, userHandlers *userapi.UserHandlers, postHandlers *p
 		r.Get("/promo-pub/list", postHandlers.ListPromoPostsBySeller)
 	})
 
-	// Métricas promo (US-0011)
-	r.Get("/sellers/{sellerId}/promotions/count", userHandlers.CountPromotionsBySeller)
+	// valida `sellerId`
+	r.With(middlewares.ValidateIntURLParam("sellerId")).Get("/sellers/{sellerId}/promotions/count", userHandlers.CountPromotionsBySeller)
 
 	r.Post("/auth/login", authHandlers.Login)
 
